@@ -1,0 +1,75 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: Tests (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+
+    # The same run on all three platforms the framework supports.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+
+    env:
+      # The runner has no display, and the UI tests run on all three engines.
+      # Everything else comes from .env.example (the public demo targets).
+      HEADLESS: "true"
+      BROWSERS: chromium,firefox,webkit
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install browsers
+        run: npx playwright install --with-deps chromium firefox webkit
+
+      - name: Create .env
+        run: cp .env.example .env
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Type-check
+        run: npx tsc --noEmit
+
+      - name: Run tests
+        run: npm test
+
+      - name: Build Allure report
+        if: ${{ !cancelled() }}
+        run: npx allure generate reports/allure-results -o reports/allure-report --clean --single-file
+
+      - name: Upload Allure report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-report-${{ matrix.os }}
+          path: reports/allure-report
+          retention-days: 14
+
+      - name: Upload traces, videos and screenshots of failed tests
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-${{ matrix.os }}
+          path: |
+            reports/test-results
+            reports/screenshots
+            reports/logs
+          retention-days: 14

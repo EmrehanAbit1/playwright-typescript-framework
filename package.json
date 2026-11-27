@@ -1,0 +1,66 @@
+{
+  "name": "playwright-typescript-framework",
+  "version": "1.0.0",
+  "description": "Playwright + TypeScript base framework for UI and API tests: Page Object Model, fixtures, safe interactions, logging and Allure reports",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/EmrehanAbit1/playwright-typescript-framework.git"
+  },
+  "homepage": "https://github.com/EmrehanAbit1/playwright-typescript-framework#readme",
+  "bugs": {
+    "url": "https://github.com/EmrehanAbit1/playwright-typescript-framework/issues"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "test": "playwright test",
+    "test:e2e": "playwright test tests/e2e",
+    "test:api": "playwright test tests/api",
+    "test:smoke": "playwright test --grep @smoke",
+    "test:regression": "playwright test",
+    "test:ui": "playwright test --ui",
+    "test:debug": "playwright test --debug",
+    "test:ci": "playwright test",
+    "clean": "rimraf reports",
+    "test:clean": "npm run clean && npm run test",
+    "allure:clean": "rimraf reports/allure-results reports/allure-report",
+    "allure:report": "npx allure generate reports/allure-results -o reports/allure-report --clean",
+    "allure:open": "npx allure open reports/allure-report",
+    "allure:serve": "npx allure serve reports/allure-results",
+    "test:allure": "npm run allure:clean && playwright test && npm run allure:report && npm run allure:open"
+  },
+  "keywords": [
+    "playwright",
+    "typescript",
+    "test-automation",
+    "e2e-testing",
+    "api-testing",
+    "page-object-model",
+    "allure",
+    "framework",
+    "boilerplate"
+  ],
+  "author": "Emrehan Abitagaoglu",
+  "license": "ISC",
+  "dependencies": {
+    "winston": "^3.19.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.0",
+    "@types/node": "^25.2.0",
+    "@typescript-eslint/eslint-plugin": "^8.54.0",
+    "@typescript-eslint/parser": "^8.54.0",
+    "allure-commandline": "^2.38.1",
+    "allure-playwright": "^3.7.1",
+    "dotenv": "^17.2.3",
+    "eslint": "^9.39.2",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-playwright": "^2.5.1",
+    "eslint-plugin-prettier": "^5.5.5",
+    "prettier": "^3.8.1",
+    "rimraf": "^6.1.2",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.54.0"
+  }
+}

@@ -1,0 +1,12 @@
+# Node
+node_modules/
+
+# Secrets
+.env
+
+# Playwright cache
+playwright/.cache/
+playwright/.auth/
+
+# All reports (allure, test-results, screenshots, logs, saved sign-in session)
+reports/
