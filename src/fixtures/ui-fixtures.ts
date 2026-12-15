@@ -2,10 +2,12 @@ import { test as baseTest, expect } from "./test-fixtures";
 import { NavigationFlow } from "../flows/navigation.flow";
 import { LoginFlow } from "../flows/login.flow";
 import log from "../utils/logger";
+import { InventoryPage } from "../pages/inventory.page";
 
 type UiFixtures = {
   navigation: NavigationFlow;
   login: LoginFlow;
+  inventoryPage: InventoryPage;
   setupUi: void;
 };
 
@@ -16,6 +18,10 @@ export const test = baseTest.extend<UiFixtures>({
 
   login: async ({ page }, use) => {
     await use(new LoginFlow(page));
+  },
+
+  inventoryPage: async ({ page }, use) => {
+    await use(new InventoryPage(page));
   },
 
   // Runs around every UI test: opens the app before it, and keeps a full-page

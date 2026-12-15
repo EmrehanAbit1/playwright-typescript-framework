@@ -11,8 +11,10 @@ already wired. It runs on Windows, macOS and Linux.
 - **Page Object Model** with a `BasePage`: locator builders, a safe interaction
   layer (`safeClick`, `safeFill`, ...) and wait / assertion helpers
 - **API testing** with a `BaseApi` and an HTTP client fixture — no browser opened
-- **Fixtures**: the app is opened before each UI test, a failed test keeps a
-  full-page screenshot, every test gets its own data context and run log
+- **Fixtures**: page objects and API objects are handed to the test as fixtures,
+  so a spec holds only its steps. The app is opened before each UI test, a
+  failed test keeps a full-page screenshot, every test gets its own data context
+  and run log
 - **Sign-in once per run**: the session is saved and reused by every UI test
 - **Cross-browser**: Chromium, Firefox, WebKit, Edge, Chrome — picked in `.env`
 - **Allure report** opened automatically after a local run, with every page /
@@ -117,17 +119,23 @@ export class CartPage extends BasePage {
 }
 ```
 
+Register it as a fixture in `src/fixtures/ui-fixtures.ts`. Its type goes into
+`UiFixtures`:
+
+```ts
+cartPage: async ({ page }, use) => {
+  await use(new CartPage(page));
+},
+```
+
 A spec in `tests/e2e/` — only page object calls:
 
 ```ts
 import { test } from "../../src/fixtures/ui-fixtures";
-import { CartPage } from "../../src/pages/cart.page";
 
-test("The cart opens", async ({ page }) => {
-  const cart = new CartPage(page);
-
-  await cart.open();
-  await cart.verifyLoaded();
+test("The cart opens", async ({ cartPage }) => {
+  await cartPage.open();
+  await cartPage.verifyLoaded();
 });
 ```
 
@@ -152,18 +160,24 @@ export class UsersApi extends BaseApi {
 }
 ```
 
+Register it as a fixture in `src/fixtures/api-fixtures.ts`. It builds on the
+`api` fixture. Its type goes into `ApiFixtures`:
+
+```ts
+usersApi: async ({ api }, use) => {
+  await use(new UsersApi(api));
+},
+```
+
 A spec in `tests/api/`:
 
 ```ts
 import { test } from "../../src/fixtures/api-fixtures";
-import { UsersApi } from "../../src/api/users.api";
 
-test("GET - A user is read by its id", async ({ api }) => {
-  const users = new UsersApi(api);
-
-  await users.getUser(1);
-  await users.verifyStatus(200);
-  await users.verifyUser({ id: 1 });
+test("GET - A user is read by its id", async ({ usersApi }) => {
+  await usersApi.getUser(1);
+  await usersApi.verifyStatus(200);
+  await usersApi.verifyUser({ id: 1 });
 });
 ```
 
@@ -182,6 +196,8 @@ Full example with all five HTTP methods: `src/api/posts.api.ts` and
 - **Test data**: `uniqueName("Order")` gives `Order-20261008-122437`, so
   repeated runs never collide. Share values between pages with `ctx().set()` /
   `ctx().get()`.
+- Every page object and API object gets a fixture. A spec never calls
+  `new <Page>(page)` or `new <Api>(api)`.
 
 ## Making it yours
 
@@ -190,6 +206,9 @@ Full example with all five HTTP methods: `src/api/posts.api.ts` and
    `TEST_USERNAME` empty if there is none, and the sign-in step is skipped.
 3. Delete the examples: `src/pages/inventory.page.ts`,
    `tests/e2e/example.spec.ts`, `src/api/posts.api.ts`, `tests/api/posts.spec.ts`.
+   Remove the `inventoryPage` fixture from `src/fixtures/ui-fixtures.ts` and the
+   `postsApi` fixture from `src/fixtures/api-fixtures.ts`, with their imports and
+   types.
 4. Does your API need a token? Add it to `extraHTTPHeaders` in
    `ApiHelper.create()` (`src/utils/api-helper.ts`).
 

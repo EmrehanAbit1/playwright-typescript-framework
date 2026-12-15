@@ -1,8 +1,10 @@
 import { test as baseTest, expect } from "./test-fixtures";
 import { ApiHelper } from "../utils/api-helper";
+import { PostsApi } from "../api/posts.api";
 
 type ApiFixtures = {
   api: ApiHelper;
+  postsApi: PostsApi;
 };
 
 export const test = baseTest.extend<ApiFixtures>({
@@ -11,6 +13,10 @@ export const test = baseTest.extend<ApiFixtures>({
     const api = await ApiHelper.create();
     await use(api);
     await api.dispose();
+  },
+
+  postsApi: async ({ api }, use) => {
+    await use(new PostsApi(api));
   }
 });
 
